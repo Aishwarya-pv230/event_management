@@ -1,0 +1,33 @@
+<div class="auth-wrapper">
+  <div class="auth-card">
+    <h2>Welcome back ✦</h2>
+    <p class="subtitle">Sign in to discover amazing events</p>
+    <div *ngIf="info" class="msg-info">{{ info }}</div>
+    <form [formGroup]="form" (ngSubmit)="submit()">
+      <div class="form-group">
+
+        <div class="field-wrap">
+          <input class="input"
+                 [class.input-error]="emailErr"
+                 formControlName="email"
+                 placeholder="Email address"
+                 type="email" />
+          <span class="field-error" *ngIf="emailErr">⚠ {{ emailErr }}</span>
+        </div>
+
+        <div class="field-wrap">
+          <input class="input"
+                 [class.input-error]="passErr"
+                 formControlName="password"
+                 placeholder="Password"
+                 type="password" />
+          <span class="field-error" *ngIf="passErr">⚠ {{ passErr }}</span>
+        </div>
+
+      </div>
+      <div *ngIf="error" class="msg-error">{{ error }}</div>
+      <button class="btn-primary" type="submit">Sign In</button>
+    </form>
+    <p class="auth-link">New here? <a routerLink="/register">Create an account</a></p>
+  </div>
+</div>

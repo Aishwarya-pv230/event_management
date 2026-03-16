@@ -1,0 +1,242 @@
+<div class="page">
+  <section class="section">
+    <div class="section-header">
+      <h2>All Events ✦</h2>
+    </div>
+    <div class="filters">
+      <button *ngFor="let c of categories"
+              class="chip"
+              [class.active]="active() === c"
+              (click)="filter(c)">{{ c }}</button>
+    </div>
+    <div class="events-grid">
+      <div *ngFor="let e of events" class="event-card" (click)="openEvent(e)">
+        <div class="event-card-img-placeholder">🎉</div>
+        <div class="event-card-body">
+          <span class="badge">{{ e.category }}</span>
+          <h3>{{ e.title }}</h3>
+          <div class="event-meta">
+            <span>📅 {{ e.date | date:'mediumDate' }}</span>
+            <span>📍 {{ e.location }}</span>
+            <span>🎟 ₹{{ e.price || 0 }} per ticket</span>
+          </div>
+          <div style="display:flex;align-items:center;
+                      justify-content:space-between;margin-top:0.75rem">
+            <span class="spots">{{ e.capacity - e.registered }} spots left</span>
+            <button class="btn-primary"
+                    style="font-size:0.8rem;padding:0.4rem 1rem">
+              View →
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div *ngIf="events.length === 0" class="empty-state">
+      <div class="icon">🔍</div>
+      <p>No events found in this category.</p>
+    </div>
+  </section>
+
+  <!-- Modal -->
+  <div class="modal-overlay" *ngIf="selectedEvent" (click)="closeModal()">
+    <div class="modal" (click)="$event.stopPropagation()">
+
+      <!-- Step 1: Event Details -->
+      <div *ngIf="step === 1">
+        <button class="modal-close" (click)="closeModal()">✕</button>
+        <div class="event-card-img-placeholder"
+             style="border-radius:16px;margin-bottom:1.5rem;height:160px">🎉</div>
+        <span class="badge">{{ selectedEvent.category }}</span>
+        <h2 style="font-size:1.6rem;margin:0.75rem 0">{{ selectedEvent.title }}</h2>
+        <p style="color:var(--muted);line-height:1.7;margin-bottom:1.2rem">
+          {{ selectedEvent.description }}
+        </p>
+        <div class="detail-grid">
+          <div class="detail-item">
+            <span class="detail-label">📅 Date</span>
+            <span>{{ selectedEvent.date | date:'mediumDate' }}</span>
+          </div>
+          <div class="detail-item">
+            <span class="detail-label">⏰ Time</span>
+            <span>{{ selectedEvent.date | date:'shortTime' }}</span>
+          </div>
+          <div class="detail-item">
+            <span class="detail-label">📍 Location</span>
+            <span>{{ selectedEvent.location }}</span>
+          </div>
+          <div class="detail-item">
+            <span class="detail-label">🎟 Price</span>
+            <span>₹{{ selectedEvent.price || 0 }} per ticket</span>
+          </div>
+          <div class="detail-item">
+            <span class="detail-label">👥 Capacity</span>
+            <span>{{ selectedEvent.capacity }} total</span>
+          </div>
+          <div class="detail-item">
+            <span class="detail-label">✅ Spots Left</span>
+            <span>{{ selectedEvent.capacity - selectedEvent.registered }}</span>
+          </div>
+        </div>
+        <button class="btn-primary"
+                style="width:100%;margin-top:1.5rem"
+                (click)="step = 2">
+          Register for this Event ✦
+        </button>
+      </div>
+
+      <!-- Step 2: Registration Form with Validation -->
+      <div *ngIf="step === 2">
+        <button class="modal-close" (click)="closeModal()">✕</button>
+        <h2 class="modal-title">Your Details</h2>
+        <p style="color:var(--muted);margin-bottom:1.5rem">
+          Fill in your info to register
+        </p>
+
+        <div class="form-group">
+
+          <!-- Name -->
+          <div class="field-wrap">
+            <input class="input"
+                   [class.input-error]="errors.name"
+                   [(ngModel)]="reg.name"
+                   (blur)="validateName()"
+                   (input)="validateName()"
+                   placeholder="Full Name" />
+            <span class="field-error" *ngIf="errors.name">⚠ {{ errors.name }}</span>
+          </div>
+
+          <!-- Email -->
+          <div class="field-wrap">
+            <input class="input"
+                   [class.input-error]="errors.email"
+                   [(ngModel)]="reg.email"
+                   (blur)="validateEmail()"
+                   (input)="validateEmail()"
+                   placeholder="Email Address"
+                   type="email" />
+            <span class="field-error" *ngIf="errors.email">⚠ {{ errors.email }}</span>
+          </div>
+
+          <!-- Phone -->
+          <div class="field-wrap">
+            <input class="input"
+                   [class.input-error]="errors.phone"
+                   [(ngModel)]="reg.phone"
+                   (blur)="validatePhone()"
+                   (input)="validatePhone()"
+                   placeholder="10-digit Mobile Number"
+                   type="tel"
+                   maxlength="10" />
+            <span class="field-error" *ngIf="errors.phone">⚠ {{ errors.phone }}</span>
+          </div>
+
+          <!-- Tickets -->
+          <div class="ticket-selector">
+            <label style="color:var(--muted);font-size:0.9rem;font-weight:600">
+              Number of Tickets
+            </label>
+            <div style="display:flex;align-items:center;gap:1.2rem;margin-top:0.6rem">
+              <button class="qty-btn" (click)="changeTickets(-1)">−</button>
+              <span style="font-size:1.3rem;font-weight:700">{{ reg.tickets }}</span>
+              <button class="qty-btn" (click)="changeTickets(1)">+</button>
+            </div>
+          </div>
+
+          <!-- Price Summary -->
+          <div class="price-summary">
+            <div class="price-row">
+              <span>{{ reg.tickets }} ticket(s) × ₹{{ selectedEvent.price || 0 }}</span>
+              <span>₹{{ totalPrice }}</span>
+            </div>
+            <div class="price-row" style="color:var(--muted);font-size:0.8rem">
+              <span>Convenience fee</span>
+              <span>₹0</span>
+            </div>
+            <div class="price-row total">
+              <span>Total Amount</span>
+              <span>₹{{ totalPrice }}</span>
+            </div>
+          </div>
+
+        </div>
+
+        <div style="display:flex;gap:1rem;margin-top:1rem">
+          <button class="btn-outline" (click)="step = 1">← Back</button>
+          <button class="btn-primary" style="flex:1"
+                  (click)="validateAndProceed()">
+            Continue to Payment →
+          </button>
+        </div>
+      </div>
+
+      <!-- Step 3: Payment -->
+      <div *ngIf="step === 3">
+        <button class="modal-close" (click)="closeModal()">✕</button>
+        <h2 class="modal-title">Choose Payment</h2>
+        <p style="color:var(--muted);margin-bottom:1.5rem">
+          Total to pay:
+          <strong style="color:var(--lavender);font-size:1.2rem">
+            ₹{{ totalPrice }}
+          </strong>
+        </p>
+        <div class="payment-options">
+          <div class="payment-option"
+               *ngFor="let p of paymentMethods"
+               [class.selected]="reg.payment === p.id"
+               (click)="reg.payment = p.id">
+            <span class="payment-icon">{{ p.icon }}</span>
+            <span class="payment-name">{{ p.name }}</span>
+            <span class="payment-check" *ngIf="reg.payment === p.id">✓</span>
+          </div>
+        </div>
+        <div style="display:flex;gap:1rem;margin-top:1.5rem">
+          <button class="btn-outline" (click)="step = 2">← Back</button>
+          <button class="btn-primary" style="flex:1"
+                  [disabled]="!reg.payment"
+                  (click)="confirmRegistration()">
+            Confirm & Pay ✦
+          </button>
+        </div>
+      </div>
+
+      <!-- Step 4: Success -->
+      <div *ngIf="step === 4" class="success-screen">
+        <div class="success-icon">🎉</div>
+        <h2>You're in!</h2>
+        <p>Your spot at <strong>{{ selectedEvent.title }}</strong> is confirmed.</p>
+        <div class="ticket-card">
+          <div class="ticket-row">
+            <span>Name</span>
+            <span>{{ reg.name }}</span>
+          </div>
+          <div class="ticket-row">
+            <span>Email</span>
+            <span>{{ reg.email }}</span>
+          </div>
+          <div class="ticket-row">
+            <span>Phone</span>
+            <span>{{ reg.phone }}</span>
+          </div>
+          <div class="ticket-row">
+            <span>Tickets</span>
+            <span>{{ reg.tickets }}</span>
+          </div>
+          <div class="ticket-row">
+            <span>Amount Paid</span>
+            <span>₹{{ totalPrice }}</span>
+          </div>
+          <div class="ticket-row">
+            <span>Payment Method</span>
+            <span>{{ reg.payment }}</span>
+          </div>
+        </div>
+        <button class="btn-primary"
+                style="width:100%;margin-top:1.5rem"
+                (click)="closeModal()">
+          Done ✦
+        </button>
+      </div>
+
+    </div>
+  </div>
+</div>

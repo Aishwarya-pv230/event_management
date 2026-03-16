@@ -1,0 +1,41 @@
+<div class="admin-page">
+  <h1>Admin Panel</h1>
+  <p class="subtitle">Create and manage events for your audience</p>
+
+  <div class="admin-form">
+    <h2>✦ Create New Event</h2>
+    <form [formGroup]="form" (ngSubmit)="createEvent()">
+      <div class="form-grid">
+        <input class="input full" formControlName="title" placeholder="Event title" />
+        <input class="input full" formControlName="description" placeholder="Description" />
+        <select class="input" formControlName="category">
+          <option value="" disabled>Select category</option>
+          <option value="Music">Music</option>
+          <option value="Technology">Technology</option>
+          <option value="Sports">Sports</option>
+          <option value="Art">Art</option>
+          <option value="Business">Business</option>
+        </select>
+        <input class="input" formControlName="date" type="datetime-local" />
+        <input class="input" formControlName="location" placeholder="Location" />
+        <input class="input" formControlName="capacity" type="number" placeholder="Capacity" />
+        <input class="input" formControlName="price" type="number" placeholder="Ticket price (₹)" />
+      </div>
+      <div *ngIf="success" class="msg-success">{{ success }}</div>
+      <button class="btn-primary" type="submit" [disabled]="form.invalid">Create Event ✦</button>
+    </form>
+  </div>
+
+  <h2 style="font-size:1.3rem;color:var(--lavender);margin-bottom:1rem">Existing Events</h2>
+  <div *ngFor="let e of events" class="event-row">
+    <div class="event-row-info">
+      <h4>{{ e.title }}</h4>
+      <span>{{ e.category }} · {{ e.location }} · ₹{{ e.price }}</span>
+    </div>
+    <button class="btn-danger" (click)="remove(e.id)">Delete</button>
+  </div>
+  <div *ngIf="events.length === 0" class="empty-state">
+    <div class="icon">📭</div>
+    <p>No events yet. Create your first one above!</p>
+  </div>
+</div>

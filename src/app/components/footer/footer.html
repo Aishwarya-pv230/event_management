@@ -1,0 +1,98 @@
+<footer class="footer">
+
+  <!-- Top section -->
+  <div class="footer-top">
+
+    <!-- Brand col -->
+    <div class="footer-brand">
+      <span class="brand">EventHub ✦</span>
+      <p>Your premier platform for discovering and joining events that define culture. Find your vibe.</p>
+      <div class="footer-socials">
+        <a href="#" class="social-btn">𝕏</a>
+        <a href="#" class="social-btn">in</a>
+        <a href="#" class="social-btn">ig</a>
+      </div>
+    </div>
+
+    <!-- Quick links -->
+    <div class="footer-col">
+      <h4>Quick Links</h4>
+      <ul>
+        <li><a routerLink="/home">Home</a></li>
+        <li><a routerLink="/about">About</a></li>
+        <li><a routerLink="/events">Events</a></li>
+        <li><a routerLink="/login">Login</a></li>
+        <li><a routerLink="/register">Register</a></li>
+      </ul>
+    </div>
+
+    <!-- Categories -->
+    <div class="footer-col">
+      <h4>Categories</h4>
+      <ul>
+        <li><a routerLink="/events">🎵 Music</a></li>
+        <li><a routerLink="/events">💻 Technology</a></li>
+        <li><a routerLink="/events">⚽ Sports</a></li>
+        <li><a routerLink="/events">🎨 Art</a></li>
+        <li><a routerLink="/events">💼 Business</a></li>
+      </ul>
+    </div>
+
+    <!-- Contact Form -->
+    <div class="footer-contact">
+      <h4>Contact Us</h4>
+      <p style="color:var(--muted);font-size:0.85rem;margin-bottom:1rem">
+        Want to become an organizer or have an issue? Drop us a message!
+      </p>
+
+      <div *ngIf="submitted" class="msg-success" style="margin-bottom:1rem">
+        ✓ Message sent! We'll get back to you within 24 hours.
+      </div>
+
+      <div *ngIf="!submitted" class="footer-form">
+        <input class="input input-sm"
+               [(ngModel)]="contactForm.name"
+               placeholder="Your Name" />
+
+        <input class="input input-sm"
+               [(ngModel)]="contactForm.email"
+               placeholder="Your Email"
+               type="email" />
+
+        <select class="input input-sm"
+                [(ngModel)]="contactForm.subject">
+          <option *ngFor="let s of subjects"
+                  [value]="s.id">{{ s.label }}</option>
+        </select>
+
+        <textarea class="input input-sm"
+                  [(ngModel)]="contactForm.message"
+                  placeholder="Your message..."
+                  rows="3"></textarea>
+
+        <div *ngIf="error" class="msg-error"
+             style="font-size:0.8rem;padding:0.5rem 0.75rem">
+          ⚠ {{ error }}
+        </div>
+
+        <button class="btn-primary"
+                style="width:100%;font-size:0.88rem;padding:0.7rem"
+                (click)="submit()">
+          Send Message ✦
+        </button>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Bottom bar -->
+  <div class="footer-bottom">
+    <span>© 2026 EventHub. All rights reserved.</span>
+    <span>Made with ♥ for event lovers</span>
+    <div class="footer-bottom-links">
+      <a href="#">Privacy Policy</a>
+      <a href="#">Terms of Service</a>
+    </div>
+  </div>
+
+</footer>

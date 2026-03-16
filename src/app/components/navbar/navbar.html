@@ -1,0 +1,15 @@
+<nav>
+  <a routerLink="/home" class="brand">EventHub ✦</a>
+  <ul>
+    <li><a routerLink="/home" routerLinkActive="active">Home</a></li>
+    <li><a routerLink="/about" routerLinkActive="active">About</a></li>
+    <li *ngIf="user"><a routerLink="/events" routerLinkActive="active">Events</a></li>
+    <li *ngIf="admin()"><a routerLink="/admin" routerLinkActive="active">Admin Panel</a></li>
+    <li *ngIf="!user"><a routerLink="/login">Login</a></li>
+    <li *ngIf="!user"><a routerLink="/register">Register</a></li>
+    <li *ngIf="user" style="display:flex;align-items:center;gap:0.5rem">
+      <span class="user-email">{{ user.email }}</span>
+      <button (click)="logout()">Logout</button>
+    </li>
+  </ul>
+</nav>
